@@ -1,58 +1,69 @@
-# College Knowledge Assistant (RAG Portal)
+<div align="center">
 
-An academic Retrieval-Augmented Generation (RAG) web platform built with **FastAPI**, **SQLAlchemy**, **FAISS**, and **Sentence-Transformers** for **KES Shroff College**. The portal grounds every student and faculty answer in approved institutional circulars with verifiable page-level PDF citations and strict anti-hallucination guardrails.
+# 🎓 College Knowledge Assistant (RAG Portal)
 
----
+**Citation-Grounded Academic & Administrative Intelligence for KES Shroff College**
 
-## Key Features
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![FAISS](https://img.shields.io/badge/Vector%20Store-FAISS-0467DF?style=for-the-badge)](https://github.com/facebookresearch/faiss)
+[![Bootstrap 5](https://img.shields.io/badge/UI-Bootstrap%205.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://render.com/)
 
-### Student & Faculty Experience
-- **Citation-Grounded Q&A (`/chat`)**: Retrieves answers strictly from active college circulars (`Academic Calendar`, `Fees Structure`, `Library Policy`, `Attendance Rules`, `Scholarship Schemes`, `Anti-Ragging Cell`, `KSKOOL`, and `Campus Cafeteria`) with numbered PDF page pills and an in-app PDF preview drawer.
-- **Role & Program Personalization**: Filters and contextualizes responses by program level, course stream (`BSc IT`, `BSc AI`, `BSc Data Science`, `BCA`, `BCom`, `BAF`, `BMS`, `MSc IT`, `MCA`), academic year (`FY`, `SY`, `TY`, `PG-I`, `PG-II`), and topic category.
-- **Actionable Study & Accessibility Tools**:
-  - **One-Click `.ics` Calendar Reminders**: Automatically detects exam, holiday, and deadline dates in assistant replies and generates downloadable `.ics` events (`/api/chat/calendar.ics`).
-  - **Voice Input & Text-to-Speech ("Listen")**: Hands-free speech-to-text query input and browser speech synthesis playback on every reply.
-  - **Context-Aware Follow-Ups & Bookmarks**: Dynamic follow-up prompt suggestions, persistent conversation history, message bookmarking, and thumbs-up/down feedback.
+*Eliminating circular guesswork with page-verified PDF citations, role-aware filtering, one-click `.ics` calendar reminders, and admin knowledge-gap analytics.*
 
-### Admin & Document Governance
-- **Document Upload & Version Control (`/admin/upload`, `/admin/versions`)**: Upload new circulars or publish updated document versions while preserving historical audit trails and active index pointers.
-- **Audit, Feedback & Knowledge Gaps (`/admin/dashboard`)**: Tracks query volume, student satisfaction ratings, flagged replies, and an automated **Knowledge Gaps** feed (`/api/chat/knowledge-gaps`) surfacing unanswered student questions caused by missing circulars.
+[Live Demo](https://college-rag-assistant.onrender.com) · [Features](#-key-features) · [Screenshots](#-interface-preview) · [Architecture](#-system-architecture) · [Local Setup](#-local-setup)
+
+</div>
 
 ---
 
-## Tech Stack
+## 📸 Interface Preview
 
-- **Backend**: Python 3.9+, FastAPI, Uvicorn, Pydantic
-- **Database & ORM**: SQLAlchemy, SQLite (with PBKDF2-SHA256 password hashing and session-based role authentication)
-- **RAG & Vector Retrieval**: FAISS (`faiss-cpu`), Sentence-Transformers (`all-MiniLM-L6-v2`), PyMuPDF / PDF text chunking
-- **Frontend**: Jinja2 Templates, Bootstrap 5.3, Bootstrap Icons, Marked.js, Vanilla JavaScript (Light/Dark mode)
+### 1. Landing Portal & Role-Aware Entry
+> *Clean institutional entry point with instant access to the Student Workspace, Document Uploader, and Governance Dashboard.*
+
+![Landing Page](docs/screenshots/landing-page.png)
 
 ---
 
-## Project Structure
+### 2. 3-Column Student RAG Workspace & Verified PDF Inspector
+> *Ask questions filtered by Course, Academic Year, and Topic—inspect exact circular excerpts, preview the source PDF page in-app, listen via Text-to-Speech, or export dates to `.ics`.*
 
-```text
-college-rag-assistant/
-├── app/
-│   ├── main.py                  # FastAPI application entrypoint & router registration
-│   ├── config.py                # Environment & path configuration
-│   ├── database.py              # SQLAlchemy engine & session management
-│   ├── models.py                # User, Document, DocumentVersion, Chunk, Conversation, Message & Feedback models
-│   ├── routers/
-│   │   ├── auth.py              # Registration, login, logout & role helpers
-│   │   ├── chat.py              # RAG Q&A, history, bookmarks, feedback, .ics export & knowledge gaps API
-│   │   ├── admin.py             # Circular upload, version activation & PDF serving API
-│   │   └── web.py               # HTML page routes (/, /chat, /profile/setup, /admin/*)
-│   ├── services/
-│   │   ├── ingestion.py         # PDF/text parsing & page-aware chunking
-│   │   ├── vector_store.py      # FAISS index creation, persistence & similarity search
-│   │   └── rag_pipeline.py      # Prompt grounding, citation assembly & refusal guardrails
-│   └── templates/               # Jinja2 HTML views (home, chat, admin_dashboard, etc.)
-├── data/
-│   ├── faiss_indexes/           # Persisted FAISS vector indexes & chunk maps
-│   └── raw_docs/                # Uploaded official circulars and reference documents
-├── tests/
-│   └── run_acceptance_benchmark.py
-├── Procfile                     # Production start command for Render / PaaS
-├── requirements.txt             # Python dependencies
-└── README.md
+![Student Chat Workspace](docs/screenshots/student-workspace.png)
+
+---
+
+### 3. Admin Governance, Audit & Knowledge Gaps Dashboard
+> *Real-time KPI tracking, thumbs-up/down satisfaction logs, and an automated queue of unanswered student queries pointing directly to missing circulars.*
+
+![Admin Governance Dashboard](docs/screenshots/admin-dashboard.png)
+
+---
+
+## ✨ Key Features
+
+| Module | Capability | Description |
+| :--- | :--- | :--- |
+| **Student Q&A** | **Grounded RAG Answers** | Retrieves answers strictly from approved college circulars with numbered `[1]`, `[2]` page citations and anti-hallucination refusal guardrails. |
+| **Verification** | **In-App PDF Inspector** | Clicking any citation pill opens the exact circular excerpt alongside an embedded PDF viewer jumped directly to the cited page. |
+| **Productivity** | **One-Click `.ics` Calendar** | Automatically detects exam, holiday, and fee dates in replies and generates downloadable `.ics` calendar events (`/api/chat/calendar.ics`). |
+| **Accessibility** | **Voice & Audio Playback** | Supports hands-free speech-to-text input (`en-IN`) and browser Text-to-Speech (**Listen**) on every assistant response. |
+| **Personalization** | **Academic Context Filters** | Scopes retrieval by Course (`BSc IT`, `BSc AI`, `BCA`, `BCom`, `BAF`, `BMS`, `MSc IT`, `MCA`), Year (`FY`–`PG-II`), and Category. |
+| **Governance** | **Knowledge Gap Tracker** | Logs safe-refusal queries on `/admin/dashboard` so faculty and admins know which missing circulars students are searching for. |
+| **Lifecycle** | **Circular Version Control** | Upload new PDFs or publish updated versions (`/admin/versions`) while keeping historical audit trails intact. |
+
+---
+
+## 🧠 System Architecture
+
+```mermaid
+flowchart LR
+    A[Admin Uploads PDF Circular] --> B[Page-Aware Text Chunker]
+    B --> C[Sentence-Transformers<br/>all-MiniLM-L6-v2]
+    C --> D[(FAISS Vector Index<br/>+ SQLite Metadata)]
+
+    E[Student Query + Filters] --> F[Semantic Similarity Search]
+    D --> F
+    F --> G[Grounded Prompt +<br/>Refusal Guardrail]
+    G --> H[Verified Answer +<br/>Page Citations + .ics]
