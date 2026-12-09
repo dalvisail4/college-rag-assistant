@@ -1,0 +1,944 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .workspace-header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+    border-radius: 18px;
+    color: #ffffff;
+    box-shadow: 0 10px 28px rgba(30, 27, 75, 0.14);
+  }
+  .panel-card {
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    background: var(--bs-body-bg);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--card-border);
+    background: rgba(99, 102, 241, 0.03);
+  }
+  .sidebar-scroll {
+    max-height: 31vh;
+    overflow-y: auto;
+  }
+  .session-item {
+    border-radius: 12px;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .session-item:hover {
+    background: rgba(79, 70, 229, 0.06);
+    border-color: var(--card-border);
+  }
+  .session-item.active {
+    background: rgba(79, 70, 229, 0.11);
+    border-color: rgba(79, 70, 229, 0.35);
+  }
+  .bookmark-item {
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--card-border);
+    background: var(--surface-bg);
+    font-size: 0.78rem;
+  }
+  .chat-viewport {
+    height: 55vh;
+    overflow-y: auto;
+    padding: 1.25rem;
+    scroll-behavior: smooth;
+    background:
+      radial-gradient(circle at top right, rgba(99, 102, 241, 0.04), transparent 45%),
+      var(--surface-bg);
+  }
+  .starter-card {
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem;
+    background: var(--bs-body-bg);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+  }
+  .starter-card:hover {
+    border-color: var(--brand-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.09);
+  }
+  .msg-row {
+    display: flex;
+    gap: 0.65rem;
+    margin-bottom: 1.15rem;
+    animation: fadeSlideIn 0.22s ease-out;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .avatar-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+  }
+  .bubble-user {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #ffffff;
+    border-radius: 18px 18px 4px 18px;
+    padding: 0.75rem 1.05rem;
+    max-width: 78%;
+    margin-left: auto;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.22);
+    font-size: 0.92rem;
+  }
+  .bubble-bot {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px 18px 18px 4px;
+    padding: 1rem 1.15rem;
+    max-width: 90%;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    font-size: 0.92rem;
+  }
+  .citation-pill {
+    font-size: 0.75rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid rgba(79, 70, 229, 0.28);
+    background: rgba(79, 70, 229, 0.07);
+    color: var(--brand-primary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .citation-pill:hover, .citation-pill.active-citation {
+    background: var(--brand-primary);
+    color: #ffffff;
+    border-color: var(--brand-primary);
+  }
+  .composer-box {
+    border-top: 1px solid var(--card-border);
+    padding: 0.85rem 1rem;
+    background: var(--bs-body-bg);
+  }
+  .composer-pill {
+    border: 1.5px solid var(--card-border);
+    border-radius: 16px;
+    padding: 0.35rem 0.5rem;
+    background: var(--surface-bg);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .composer-pill:focus-within {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+  .composer-pill textarea {
+    border: none;
+    background: transparent;
+    resize: none;
+    box-shadow: none !important;
+    font-size: 0.92rem;
+  }
+  .mic-recording {
+    background-color: #ef4444 !important;
+    border-color: #ef4444 !important;
+    color: #fff !important;
+  }
+  .excerpt-box {
+    background: var(--surface-bg);
+    border-left: 3px solid var(--brand-primary);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .followup-chip {
+    font-size: 0.74rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    border: 1px dashed rgba(79, 70, 229, 0.4);
+    background: var(--surface-bg);
+    color: var(--bs-body-color);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .followup-chip:hover {
+    border-style: solid;
+    border-color: var(--brand-primary);
+    background: rgba(79, 70, 229, 0.08);
+    color: var(--brand-primary);
+    transform: translateY(-1px);
+  }
+</style>
+
+<!-- Top Context Banner -->
+<div class="workspace-header px-4 py-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="d-flex align-items-center gap-3">
+    <div class="rounded-3 bg-white bg-opacity-15 p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+      <i class="bi bi-stars text-warning fs-5"></i>
+    </div>
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <h5 class="fw-bold mb-0">Welcome, {{ user.full_name if user else 'Student' }}</h5>
+        {% if user and user.role == 'student' and user.course %}
+          <span class="badge bg-warning text-dark fw-semibold">{{ user.course }} · {{ user.academic_year }}</span>
+        {% elif user %}
+          <span class="badge bg-info text-dark fw-semibold">{{ user.role|upper }} ACCESS</span>
+        {% endif %}
+      </div>
+      <div class="small" style="color: rgba(255,255,255,0.78); font-size: 0.8rem;">
+        Every answer is grounded in approved KES Shroff College circulars with verifiable PDF page citations.
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-1">
+    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="quickAsk('When are the Term I and Term II exams in the 2026-27 Academic Calendar?')">
+      <i class="bi bi-calendar-event me-1"></i>Exam Calendar
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="quickAsk('What are the attendance rules and minimum required percentage?')">
+      <i class="bi bi-person-check me-1"></i>Attendance
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="quickAsk('What are the library borrowing rules and overdue fines?')">
+      <i class="bi bi-book me-1"></i>Library Rules
+    </button>
+  </div>
+</div>
+
+<!-- Main 3-Column Workspace -->
+<div class="row g-3 align-items-stretch">
+  <!-- LEFT COLUMN: Recent Chats + Saved Bookmarks -->
+  <div class="col-lg-3 d-flex flex-column gap-3">
+    <div class="panel-card">
+      <div class="panel-header d-flex align-items-center justify-content-between">
+        <span class="fw-bold small"><i class="bi bi-clock-history text-primary me-1"></i>Recent Chats</span>
+        <button type="button" class="btn btn-indigo btn-sm py-0 px-2 rounded-pill fw-semibold" onclick="startNewChat()">
+          <i class="bi bi-plus-lg me-1"></i>New
+        </button>
+      </div>
+      <div class="p-2 sidebar-scroll" id="sessionList">
+        <div class="text-muted small text-center py-3">Loading conversations...</div>
+      </div>
+    </div>
+
+    <div class="panel-card flex-grow-1">
+      <div class="panel-header d-flex align-items-center justify-content-between">
+        <span class="fw-bold small"><i class="bi bi-bookmark-star-fill text-warning me-1"></i>Saved Bookmarks</span>
+        <span class="badge bg-secondary-subtle text-secondary rounded-pill" id="bookmarkCount">{{ bookmarks|length if bookmarks else 0 }}</span>
+      </div>
+      <div class="p-2 sidebar-scroll" id="bookmarkList">
+        {% if bookmarks %}
+          {% for b in bookmarks %}
+          <div class="bookmark-item mb-2">
+            <div class="text-truncate fw-medium mb-1" title="{{ b.content }}">{{ b.content[:95] }}...</div>
+            <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.7rem;">
+              <span><i class="bi bi-pin-angle-fill text-warning me-1"></i>Pinned reply</span>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" data-conv-id="{{ b.conversation_id }}" onclick="loadConversation(this.dataset.convId)">Open chat</button>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-muted small text-center py-4 px-2">
+            <i class="bi bi-bookmark d-block fs-4 mb-1 opacity-50"></i>
+            Pin important rules, fee figures, or dates using the <strong>Bookmark</strong> button on any reply.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER COLUMN: RAG Filter Bar + Chat Stream + Composer -->
+  <div class="col-lg-6">
+    <div class="panel-card h-100 d-flex flex-column">
+      <div class="panel-header">
+        <div class="row g-2 align-items-end">
+          <div class="col-4">
+            <label class="form-label text-muted mb-1" style="font-size: 0.7rem; font-weight: 600;">ACADEMIC YEAR</label>
+            <select id="filterYear" class="form-select form-select-sm rounded-3">
+              <option value="ALL" selected>ALL Years</option>
+              <option value="FY" {% if user and user.academic_year == 'FY' %}selected{% endif %}>FY (First Year)</option>
+              <option value="SY" {% if user and user.academic_year == 'SY' %}selected{% endif %}>SY (Second Year)</option>
+              <option value="TY" {% if user and user.academic_year == 'TY' %}selected{% endif %}>TY (Third Year)</option>
+              <option value="PG-I" {% if user and user.academic_year == 'PG-I' %}selected{% endif %}>PG-I</option>
+              <option value="PG-II" {% if user and user.academic_year == 'PG-II' %}selected{% endif %}>PG-II</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <label class="form-label text-muted mb-1" style="font-size: 0.7rem; font-weight: 600;">COURSE / STREAM</label>
+            <select id="filterCourse" class="form-select form-select-sm rounded-3">
+              <option value="ALL" selected>ALL Courses</option>
+              {% if user and user.course and user.course != 'ALL' %}
+                <option value="{{ user.course }}" selected>{{ user.course }}</option>
+              {% endif %}
+              <option value="BSc IT">BSc IT</option>
+              <option value="BSc Artificial Intelligence">BSc AI</option>
+              <option value="BSc Data Science">BSc Data Science</option>
+              <option value="BCA (AICTE)">BCA</option>
+              <option value="BCom (Aided)">BCom (Aided)</option>
+              <option value="BCom (Accounting & Finance)">BAF</option>
+              <option value="BMS (AICTE)">BMS</option>
+              <option value="MSc Information Technology">MSc IT</option>
+              <option value="Master of Computer Application (MCA)">MCA</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <label class="form-label text-muted mb-1" style="font-size: 0.7rem; font-weight: 600;">TOPIC CATEGORY</label>
+            <div class="d-flex gap-1">
+              <select id="filterCategory" class="form-select form-select-sm rounded-3">
+                <option value="ALL" selected>All Topics</option>
+                <option value="Exams">Exams</option>
+                <option value="Rules">Rules &amp; Fees</option>
+                <option value="Library">Library</option>
+                <option value="Forms">Scholarships</option>
+                <option value="Contacts">Committees</option>
+              </select>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-2" onclick="resetFilters()" title="Reset Filters to ALL">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-viewport flex-grow-1" id="chatMessages">
+        <div id="emptyWelcome" class="py-2">
+          <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-2" style="width: 52px; height: 52px;">
+              <i class="bi bi-mortarboard-fill fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-1">Academic Knowledge Assistant</h5>
+            <p class="text-muted small mx-auto mb-0" style="max-width: 440px;">
+              Ask any question about official circulars, fee structures, scholarships, or campus policies—or pick a quick starter prompt below:
+            </p>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <div class="starter-card h-100" onclick="quickAsk('What are the SY fees for BSc Information Technology in 2026-27?')">
+                <div class="fw-semibold small text-primary mb-1"><i class="bi bi-cash-coin me-1"></i>2026–27 Fee Structure</div>
+                <div class="text-muted" style="font-size: 0.76rem;">"What are the SY fees for BSc Information Technology in 2026-27?"</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="starter-card h-100" onclick="quickAsk('What are the eligibility criteria and contact person for the Vidyotejak Scholarship?')">
+                <div class="fw-semibold small text-success mb-1"><i class="bi bi-award me-1"></i>Scholarship Schemes</div>
+                <div class="text-muted" style="font-size: 0.76rem;">"Eligibility &amp; contact person for the Vidyotejak Scholarship?"</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="starter-card h-100" onclick="quickAsk('Who is the Chairperson and who are the members of the Anti-Ragging Cell?')">
+                <div class="fw-semibold small text-danger mb-1"><i class="bi bi-shield-check me-1"></i>Anti-Ragging Cell</div>
+                <div class="text-muted" style="font-size: 0.76rem;">"Who are the Chairperson &amp; members of the Anti-Ragging Cell?"</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="starter-card h-100" onclick="quickAsk('What is KSKOOL and what career pathways does it support?')">
+                <div class="fw-semibold small text-info mb-1"><i class="bi bi-briefcase me-1"></i>KSKOOL Placements</div>
+                <div class="text-muted" style="font-size: 0.76rem;">"What is KSKOOL and what career pathways does it support?"</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="starter-card h-100" onclick="quickAsk('When is Diwali Vacation and when do Term II lectures begin in 2026-27?')">
+                <div class="fw-semibold small text-warning mb-1"><i class="bi bi-calendar3 me-1"></i>Academic Calendar</div>
+                <div class="text-muted" style="font-size: 0.76rem;">"When is Diwali Vacation and when do Term II lectures begin?"</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="starter-card h-100" onclick="quickAsk('What are the cafeteria timings and payment rules?')">
+                <div class="fw-semibold small text-secondary mb-1"><i class="bi bi-cup-hot me-1"></i>Campus Cafeteria</div>
+                <div class="text-muted" style="font-size: 0.76rem;">"What are the cafeteria timings and payment rules?"</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-box">
+        <form id="chatForm" class="composer-pill d-flex align-items-end gap-2">
+          <button type="button" id="voiceBtn" class="btn btn-outline-secondary btn-sm rounded-3 mb-1" title="Speak Question (Voice Input)">
+            <i class="bi bi-mic-fill"></i>
+          </button>
+          <textarea id="questionInput" class="form-control" rows="1" placeholder="Ask a question about circulars, fees, exams, or policies..." required></textarea>
+          <button type="submit" id="sendBtn" class="btn btn-indigo btn-sm rounded-3 px-3 py-2 fw-semibold mb-1">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </form>
+        <div class="d-flex justify-content-between align-items-center mt-1 px-1 text-muted" style="font-size: 0.7rem;">
+          <span>Press <strong>Enter</strong> to send · <strong>Shift + Enter</strong> for new line</span>
+          <span id="activeFilterSummary">Filtering: ALL Courses · ALL Years</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Verified Source & In-App PDF Inspector -->
+  <div class="col-lg-3">
+    <div class="panel-card h-100 d-flex flex-column">
+      <div class="panel-header d-flex align-items-center justify-content-between">
+        <span class="fw-bold small"><i class="bi bi-file-earmark-check-fill text-success me-1"></i>Verified Source &amp; PDF</span>
+        <span class="badge bg-success-subtle text-success" id="sourceStatusBadge">Ready</span>
+      </div>
+
+      <div class="p-3 flex-grow-1 d-flex flex-column" id="sourceInspectorBody">
+        <div class="text-center text-muted my-auto py-4 px-2">
+          <div class="rounded-circle bg-secondary-subtle d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">
+            <i class="bi bi-file-earmark-pdf fs-4 text-primary"></i>
+          </div>
+          <h6 class="fw-semibold small text-body mb-1">No Citation Selected</h6>
+          <p class="small mb-0" style="font-size: 0.78rem;">
+            Click any numbered citation pill under an assistant answer to inspect the exact circular excerpt and preview the signed PDF.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full-Screen In-App PDF Preview Modal -->
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered" style="height: 88vh;">
+    <div class="modal-content h-100 rounded-4 overflow-hidden">
+      <div class="modal-header py-2 px-3 bg-dark text-white">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+          <span class="fw-semibold small" id="pdfModalTitle">Circular PDF Preview</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="#" id="pdfDownloadLink" target="_blank" class="btn btn-outline-light btn-sm py-0 px-2">
+            <i class="bi bi-download me-1"></i>Download PDF
+          </a>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="modal-body p-0 bg-secondary bg-opacity-10">
+        <iframe id="pdfModalFrame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentConversationId = null;
+  let lastCitationsMap = {};
+
+  const chatMessages = document.getElementById("chatMessages");
+  const emptyWelcome = document.getElementById("emptyWelcome");
+  const chatForm = document.getElementById("chatForm");
+  const questionInput = document.getElementById("questionInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  const filterYear = document.getElementById("filterYear");
+  const filterCourse = document.getElementById("filterCourse");
+  const filterCategory = document.getElementById("filterCategory");
+  const activeFilterSummary = document.getElementById("activeFilterSummary");
+
+  const MONTH_MAP = {
+    jan: "01", january: "01",
+    feb: "02", february: "02",
+    mar: "03", march: "03",
+    apr: "04", april: "04",
+    may: "05",
+    jun: "06", june: "06",
+    jul: "07", july: "07",
+    aug: "08", august: "08",
+    sep: "09", sept: "09", september: "09",
+    oct: "10", october: "10",
+    nov: "11", november: "11",
+    dec: "12", december: "12"
+  };
+
+  function updateFilterLabel() {
+    activeFilterSummary.textContent = `Filtering: ${filterCourse.value} · ${filterYear.value} (${filterCategory.value})`;
+  }
+  [filterYear, filterCourse, filterCategory].forEach((el) => el.addEventListener("change", updateFilterLabel));
+  updateFilterLabel();
+
+  function resetFilters() {
+    filterYear.value = "ALL";
+    filterCourse.value = "ALL";
+    filterCategory.value = "ALL";
+    updateFilterLabel();
+  }
+
+  questionInput.addEventListener("input", () => {
+    questionInput.style.height = "auto";
+    questionInput.style.height = Math.min(questionInput.scrollHeight, 120) + "px";
+  });
+
+  questionInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      chatForm.requestSubmit();
+    }
+  });
+
+  function quickAsk(promptText) {
+    questionInput.value = promptText;
+    chatForm.requestSubmit();
+  }
+
+  // 1. Load Recent Conversations (GET /api/chat/conversations)
+  async function loadSessions() {
+    const listEl = document.getElementById("sessionList");
+    try {
+      const res = await fetch("/api/chat/conversations");
+      if (!res.ok) {
+        listEl.innerHTML = `<div class="text-muted small text-center py-3">Start a new conversation below.</div>`;
+        return;
+      }
+      const sessions = await res.json();
+      if (!Array.isArray(sessions) || !sessions.length) {
+        listEl.innerHTML = `<div class="text-muted small text-center py-3">No previous chats yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = sessions.map((s) => `
+        <div class="session-item d-flex align-items-center justify-content-between mb-1 ${String(s.id) === String(currentConversationId) ? 'active' : ''}" onclick="loadConversation(${s.id})">
+          <div class="text-truncate pe-2">
+            <div class="fw-semibold small text-truncate">${escapeHtml(s.title || 'New Conversation')}</div>
+            <div class="text-muted" style="font-size: 0.68rem;">${escapeHtml(s.created_at || '')}</div>
+          </div>
+          <button type="button" class="btn btn-link btn-sm text-muted p-0" title="Hide chat" onclick="resetConversation(event, ${s.id})">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+      `).join("");
+    } catch (err) {
+      listEl.innerHTML = `<div class="text-muted small text-center py-2">Ready for new chat.</div>`;
+    }
+  }
+
+  // 2. Load Single Conversation Thread (GET /api/chat/conversations/{conversation_id})
+  async function loadConversation(convId) {
+    if (!convId) return;
+    try {
+      const res = await fetch(`/api/chat/conversations/${convId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      currentConversationId = data.conversation_id;
+      chatMessages.innerHTML = "";
+      (data.messages || []).forEach((m) => {
+        if (m.sender === "user") {
+          appendUserBubble(m.content);
+        } else {
+          appendBotBubble(m.content, m.citations || [], m.message_id, Boolean(m.is_bookmarked));
+        }
+      });
+      loadSessions();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // 3. Reset/Hide Conversation (POST /api/chat/reset/{conversation_id})
+  async function resetConversation(event, convId) {
+    event.stopPropagation();
+    await fetch(`/api/chat/reset/${convId}`, { method: "POST" });
+    if (String(currentConversationId) === String(convId)) startNewChat();
+    loadSessions();
+  }
+
+  function startNewChat() {
+    currentConversationId = null;
+    chatMessages.innerHTML = "";
+    chatMessages.appendChild(emptyWelcome);
+    emptyWelcome.style.display = "block";
+    loadSessions();
+  }
+
+  function appendUserBubble(text) {
+    if (emptyWelcome) emptyWelcome.style.display = "none";
+    const row = document.createElement("div");
+    row.className = "msg-row justify-content-end";
+    row.innerHTML = `
+      <div class="bubble-user">${escapeHtml(text).replace(/\n/g, "<br>")}</div>
+      <div class="avatar-badge bg-primary text-white"><i class="bi bi-person-fill"></i></div>
+    `;
+    chatMessages.appendChild(row);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function appendTypingIndicator() {
+    const row = document.createElement("div");
+    row.className = "msg-row";
+    row.id = "typingRow";
+    row.innerHTML = `
+      <div class="avatar-badge bg-primary-subtle text-primary"><i class="bi bi-robot"></i></div>
+      <div class="bubble-bot py-2 px-3">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+    `;
+    chatMessages.appendChild(row);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function extractFirstCalendarEvent(markdownText, citations = []) {
+    const match = (markdownText || "").match(/\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/i);
+    if (!match) return null;
+
+    const day = match[1].padStart(2, "0");
+    const month = MONTH_MAP[match[2].toLowerCase()];
+    const year = match[3];
+    if (!month) return null;
+
+    const yyyymmdd = `${year}${month}${day}`;
+    const label = `${match[1]} ${match[2]} ${year}`;
+    const docTitle = (citations[0] && citations[0].document_title) || "KES Shroff College Circular";
+    const summary = `${docTitle} (${label})`;
+    const cleanExcerpt = (markdownText || "").replace(/[#*`]/g, "").slice(0, 260);
+
+    return {
+      label,
+      url: `/api/chat/calendar.ics?title=${encodeURIComponent(summary)}&date_str=${yyyymmdd}&description=${encodeURIComponent(cleanExcerpt)}`
+    };
+  }
+
+  function generateFollowUps(answerText, citations = []) {
+    const combined = `${answerText} ${citations.map(c => c.document_title || "").join(" ")}`.toLowerCase();
+
+    if (combined.includes("fee") || combined.includes("rs.")) {
+      return [
+        "What is the fee structure for other years or categories?",
+        "Am I eligible for any scholarship or freeship scheme?",
+        "What are the accepted payment modes and deadlines?"
+      ];
+    }
+    if (combined.includes("library") || combined.includes("book") || combined.includes("fine")) {
+      return [
+        "What e-books are available in the 2026-27 catalog?",
+        "How many times can I renew a borrowed library book?",
+        "What are the reading room timings during exams?"
+      ];
+    }
+    if (combined.includes("exam") || combined.includes("calendar") || combined.includes("vacation") || combined.includes("term")) {
+      return [
+        "When do Term II lectures and exams begin?",
+        "What is the minimum attendance required for exams?",
+        "When are the ATKT examination forms scheduled?"
+      ];
+    }
+    if (combined.includes("scholarship") || combined.includes("vidyotejak") || combined.includes("income")) {
+      return [
+        "What documents are required for scholarship verification?",
+        "Are there any alumni or merit-based freeship schemes?",
+        "Where is the college scholarship counter located?"
+      ];
+    }
+    if (combined.includes("attendance") || combined.includes("75%")) {
+      return [
+        "What happens if attendance falls below 75%?",
+        "How is medical leave considered for attendance?",
+        "Who approves attendance condonation requests?"
+      ];
+    }
+    return [
+      "Can you summarize the key dates and rules from this circular?",
+      "Who is the concerned authority or contact person?",
+      "Are there any specific eligibility conditions mentioned?"
+    ];
+  }
+
+  function appendBotBubble(markdownText, citations = [], messageId = null, isBookmarked = false) {
+    const typingRow = document.getElementById("typingRow");
+    if (typingRow) typingRow.remove();
+
+    const row = document.createElement("div");
+    row.className = "msg-row";
+
+    const renderedHtml = typeof marked !== "undefined" ? marked.parse(markdownText || "") : escapeHtml(markdownText || "");
+    const hasValidId = messageId !== null && messageId !== undefined && messageId !== "";
+    const msgKey = hasValidId ? String(messageId) : `tmp_${Date.now()}`;
+    lastCitationsMap[msgKey] = citations;
+
+    let citationsHtml = "";
+    if (citations && citations.length > 0) {
+      const pills = citations.map((c, idx) => `
+        <button type="button" class="citation-pill" onclick="inspectCitation('${msgKey}', ${idx}, this)">
+          <i class="bi bi-file-earmark-pdf-fill me-1"></i>[${c.citation_num || idx + 1}] ${escapeHtml(c.document_title || 'Circular')} · p.${c.page_num || 1}
+        </button>
+      `).join(" ");
+      citationsHtml = `<div class="d-flex flex-wrap gap-1 mt-2 pt-2 border-top">${pills}</div>`;
+    }
+
+    const followUps = generateFollowUps(markdownText || "", citations);
+    const followUpsHtml = `
+      <div class="mt-2 pt-2 border-top">
+        <div class="text-muted mb-1" style="font-size: 0.68rem; font-weight: 600;">SUGGESTED FOLLOW-UPS</div>
+        <div class="d-flex flex-wrap gap-1">
+          ${followUps.map(q => `
+            <button type="button" class="followup-chip" data-prompt="${escapeHtml(q)}" onclick="quickAsk(this.dataset.prompt)">
+              <i class="bi bi-arrow-return-right me-1 text-primary"></i>${escapeHtml(q)}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    const calEvent = extractFirstCalendarEvent(markdownText, citations);
+    const calBtnHtml = calEvent ? `
+      <a href="${calEvent.url}" class="btn btn-link btn-sm p-0 text-primary fw-semibold text-decoration-none" title="Download .ics reminder for ${escapeHtml(calEvent.label)}">
+        <i class="bi bi-calendar-plus me-1"></i>Add ${escapeHtml(calEvent.label)}
+      </a>
+    ` : "";
+
+    const actionsHtml = hasValidId ? `
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top text-muted" style="font-size: 0.75rem;">
+        <div class="d-flex flex-wrap gap-3">
+          ${calBtnHtml}
+          <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none" onclick="speakReply(this, '${msgKey}')">
+            <i class="bi bi-volume-up-fill me-1"></i>Listen
+          </button>
+          <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none" onclick="copyReply(this, '${msgKey}')">
+            <i class="bi bi-clipboard me-1"></i>Copy
+          </button>
+          <button type="button" class="btn btn-link btn-sm p-0 ${isBookmarked ? 'text-warning fw-semibold' : 'text-muted'} text-decoration-none" onclick="toggleBookmark(this, ${messageId})">
+            <i class="bi ${isBookmarked ? 'bi-bookmark-fill' : 'bi-bookmark'} me-1"></i>${isBookmarked ? 'Bookmarked' : 'Bookmark'}
+          </button>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <span>Helpful?</span>
+          <button type="button" class="btn btn-outline-success btn-sm py-0 px-1" onclick="sendFeedback(${messageId}, 'up', this)"><i class="bi bi-hand-thumbs-up"></i></button>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="sendFeedback(${messageId}, 'down', this)"><i class="bi bi-hand-thumbs-down"></i></button>
+        </div>
+      </div>
+    ` : `
+      <div class="d-flex flex-wrap align-items-center gap-3 mt-2 pt-2 border-top text-muted" style="font-size: 0.75rem;">
+        ${calBtnHtml}
+        <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none" onclick="speakReply(this, '${msgKey}')">
+          <i class="bi bi-volume-up-fill me-1"></i>Listen
+        </button>
+        <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none" onclick="copyReply(this, '${msgKey}')">
+          <i class="bi bi-clipboard me-1"></i>Copy
+        </button>
+      </div>
+    `;
+
+    row.innerHTML = `
+      <div class="avatar-badge bg-primary-subtle text-primary"><i class="bi bi-robot"></i></div>
+      <div class="bubble-bot">
+        <div class="markdown-body" id="msgBody_${msgKey}">${renderedHtml}</div>
+        ${citationsHtml}
+        ${followUpsHtml}
+        ${actionsHtml}
+      </div>
+    `;
+    chatMessages.appendChild(row);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    if (citations && citations.length > 0) {
+      inspectCitation(msgKey, 0, null);
+    }
+  }
+
+  function inspectCitation(msgKey, index, btnEl) {
+    document.querySelectorAll(".citation-pill").forEach((p) => p.classList.remove("active-citation"));
+    if (btnEl) btnEl.classList.add("active-citation");
+
+    const citations = lastCitationsMap[msgKey] || [];
+    const c = citations[index];
+    if (!c) return;
+
+    const inspector = document.getElementById("sourceInspectorBody");
+    const badge = document.getElementById("sourceStatusBadge");
+    const pageNum = c.page_num || 1;
+    badge.textContent = `Page ${pageNum}`;
+
+    const viewUrl = c.view_url || (c.version_id ? `/api/admin/documents/version/${c.version_id}/file#page=${pageNum}` : "");
+    const downloadUrl = c.download_url || (c.version_id ? `/api/admin/documents/version/${c.version_id}/file?download=true` : viewUrl);
+
+    inspector.innerHTML = `
+      <div class="mb-2">
+        <span class="badge bg-primary-subtle text-primary mb-1">v${c.version_number || 1} · ${escapeHtml(c.effective_date || 'Approved Circular')}</span>
+        <h6 class="fw-bold small mb-1">${escapeHtml(c.document_title || 'Document')}</h6>
+        <div class="text-muted" style="font-size: 0.74rem;">
+          <i class="bi bi-file-earmark-text me-1"></i>Page <strong>${pageNum}</strong>
+          ${c.target_course ? ` · Course: <strong>${escapeHtml(c.target_course)}</strong>` : ''}
+          ${c.target_year ? ` · Year: <strong>${escapeHtml(c.target_year)}</strong>` : ''}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="text-muted fw-semibold mb-1" style="font-size: 0.7rem;">MATCHED CIRCULAR EXCERPT</div>
+        <div class="excerpt-box">${escapeHtml(c.excerpt || 'Excerpt verified from official document.')}</div>
+      </div>
+
+      ${viewUrl ? `
+        <div class="mt-auto d-grid gap-2">
+          <button type="button" class="btn btn-indigo btn-sm fw-semibold rounded-3" data-view-url="${escapeHtml(viewUrl)}" data-dl-url="${escapeHtml(downloadUrl)}" data-doc-title="${escapeHtml(c.document_title || 'Circular PDF')}" onclick="openPdfModal(this.dataset.viewUrl, this.dataset.dlUrl, this.dataset.docTitle)">
+            <i class="bi bi-eye-fill me-1"></i>Preview Original PDF (Page ${pageNum})
+          </button>
+          <a href="${escapeHtml(downloadUrl)}" class="btn btn-outline-secondary btn-sm rounded-3">
+            <i class="bi bi-download me-1"></i>Download PDF
+          </a>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function openPdfModal(viewUrl, downloadUrl, title) {
+    document.getElementById("pdfModalTitle").textContent = title;
+    document.getElementById("pdfModalFrame").src = viewUrl;
+    document.getElementById("pdfDownloadLink").href = downloadUrl;
+    const modal = new bootstrap.Modal(document.getElementById("pdfPreviewModal"));
+    modal.show();
+  }
+
+  // 4. Ask RAG Question (POST /api/chat/ask)
+  chatForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const question = questionInput.value.trim();
+    if (!question) return;
+
+    questionInput.value = "";
+    questionInput.style.height = "auto";
+    sendBtn.disabled = true;
+
+    appendUserBubble(question);
+    appendTypingIndicator();
+
+    try {
+      const payload = {
+        question: question,
+        conversation_id: currentConversationId ? Number(currentConversationId) : null,
+        course_filter: filterCourse.value,
+        year_filter: filterYear.value,
+        category: filterCategory.value === "ALL" ? null : filterCategory.value,
+      };
+
+      const res = await fetch("/api/chat/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        appendBotBubble(data.detail || "Unable to process question.");
+        return;
+      }
+
+      if (data.conversation_id) currentConversationId = data.conversation_id;
+
+      appendBotBubble(
+        data.answer || "No answer returned.",
+        data.citations || [],
+        data.message_id || null,
+        false
+      );
+      loadSessions();
+    } catch (err) {
+      appendBotBubble("Network error reaching the RAG assistant. Please verify the server is running.");
+    } finally {
+      sendBtn.disabled = false;
+      questionInput.focus();
+    }
+  });
+
+  function speakReply(btn, msgKey) {
+    if (!("speechSynthesis" in window)) {
+      alert("Text-to-speech is not supported in this browser.");
+      return;
+    }
+    const el = document.getElementById(`msgBody_${msgKey}`);
+    if (!el) return;
+
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      btn.innerHTML = `<i class="bi bi-volume-up-fill me-1"></i>Listen`;
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(el.innerText);
+    utterance.lang = "en-IN";
+    utterance.rate = 1.02;
+    btn.innerHTML = `<i class="bi bi-stop-circle-fill text-danger me-1"></i>Stop`;
+    utterance.onend = () => {
+      btn.innerHTML = `<i class="bi bi-volume-up-fill me-1"></i>Listen`;
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function copyReply(btn, msgKey) {
+    const el = document.getElementById(`msgBody_${msgKey}`);
+    if (!el) return;
+    navigator.clipboard.writeText(el.innerText);
+    btn.innerHTML = `<i class="bi bi-check2 text-success me-1"></i>Copied`;
+    setTimeout(() => { btn.innerHTML = `<i class="bi bi-clipboard me-1"></i>Copy`; }, 1800);
+  }
+
+  // 5. Toggle Bookmark (POST /api/chat/bookmark/{message_id})
+  async function toggleBookmark(btn, messageId) {
+    if (!messageId) return;
+    const res = await fetch(`/api/chat/bookmark/${messageId}`, { method: "POST" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.is_bookmarked) {
+      btn.className = "btn btn-link btn-sm p-0 text-warning fw-semibold text-decoration-none";
+      btn.innerHTML = `<i class="bi bi-bookmark-fill me-1"></i>Bookmarked`;
+    } else {
+      btn.className = "btn btn-link btn-sm p-0 text-muted text-decoration-none";
+      btn.innerHTML = `<i class="bi bi-bookmark me-1"></i>Bookmark`;
+    }
+  }
+
+  // 6. Submit Feedback (POST /api/chat/feedback with rating: "up" | "down")
+  async function sendFeedback(messageId, rating, btn) {
+    if (!messageId) return;
+    const res = await fetch("/api/chat/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message_id: Number(messageId),
+        rating: rating
+      }),
+    });
+    if (res.ok) {
+      btn.parentElement.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Feedback saved</span>`;
+    }
+  }
+
+  const voiceBtn = document.getElementById("voiceBtn");
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+
+    voiceBtn.addEventListener("click", () => {
+      voiceBtn.classList.add("mic-recording");
+      recognition.start();
+    });
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      questionInput.value = transcript;
+      voiceBtn.classList.remove("mic-recording");
+      chatForm.requestSubmit();
+    };
+
+    recognition.onerror = () => voiceBtn.classList.remove("mic-recording");
+    recognition.onend = () => voiceBtn.classList.remove("mic-recording");
+  } else {
+    voiceBtn.style.display = "none";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  loadSessions();
+</script>
+{% endblock %}

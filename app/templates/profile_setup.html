@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .setup-wrapper {
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .setup-card {
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.09);
+    max-width: 980px;
+    width: 100%;
+    background: var(--bs-body-bg);
+  }
+  .setup-brand-panel {
+    background: linear-gradient(145deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+  }
+  .setup-brand-panel::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    right: -70px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+  }
+  .glass-profile-box {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+  }
+  .level-radio-card {
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: var(--bs-body-bg);
+  }
+  .level-radio-card:hover {
+    border-color: var(--brand-primary);
+  }
+  .btn-check:checked + .level-radio-card {
+    border-color: var(--brand-primary);
+    background: rgba(79, 70, 229, 0.07);
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+  }
+</style>
+
+<div class="setup-wrapper py-3">
+  <div class="setup-card row g-0">
+    <!-- Left Column: Live Academic Profile Preview -->
+    <div class="col-lg-5 setup-brand-panel p-4 p-md-5 d-flex flex-column justify-content-between">
+      <div class="position-relative" style="z-index: 1;">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4" style="background: rgba(255,255,255,0.14); font-size: 0.78rem;">
+          <i class="bi bi-sliders text-warning"></i>
+          <span>Step 2 of 2 · Academic Personalization</span>
+        </div>
+
+        <h3 class="fw-bold mb-2">Configure Your Academic Feed</h3>
+        <p class="small mb-4" style="color: rgba(255,255,255,0.82); line-height: 1.6;">
+          Your course and academic year automatically tailor exam timetables, fee schedules, and departmental notices—while still keeping general campus circulars visible.
+        </p>
+
+        <!-- Live Dynamic Preview Card -->
+        <div class="glass-profile-box mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="rounded-circle bg-warning text-dark fw-bold d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+              {{ user.full_name[0]|upper if user and user.full_name else 'S' }}
+            </div>
+            <div>
+              <div class="fw-semibold small">{{ user.full_name if user else 'Student' }}</div>
+              <div style="font-size: 0.72rem; color: rgba(255,255,255,0.75);">{{ user.email if user else '' }}</div>
+            </div>
+          </div>
+
+          <div class="pt-2 mt-2 border-top border-light border-opacity-15">
+            <div class="text-uppercase fw-semibold mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em; color: rgba(255,255,255,0.7);">
+              Active RAG Filter Preview
+            </div>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+              <span class="badge bg-warning text-dark" id="previewLevelBadge">UG</span>
+              <span class="badge bg-light text-dark" id="previewCourseBadge">Select Course</span>
+              <span class="badge bg-info text-dark" id="previewYearBadge">Select Year</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="small d-flex align-items-start gap-2" style="color: rgba(255,255,255,0.78); font-size: 0.78rem;">
+          <i class="bi bi-info-circle-fill text-warning mt-1"></i>
+          <span>You can temporarily switch filters to <strong>ALL</strong> anytime inside the Student Dashboard.</span>
+        </div>
+      </div>
+
+      <div class="position-relative pt-4 mt-3 border-top border-light border-opacity-10 small" style="z-index: 1; color: rgba(255,255,255,0.7); font-size: 0.75rem;">
+        KES Shroff College · Personalized Knowledge Assistant
+      </div>
+    </div>
+
+    <!-- Right Column: Academic Profile Form -->
+    <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <h4 class="fw-bold mb-1">Academic Profile Setup</h4>
+        <p class="text-muted small mb-0">Select your degree level, program, and current academic year to continue.</p>
+      </div>
+
+      <form method="POST" action="/profile/setup" id="profileSetupForm">
+        <!-- 1. Program Level (Visual Radio Cards) -->
+        <div class="mb-4">
+          <label class="form-label small fw-semibold d-block mb-2">1. Program Level</label>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="radio" class="btn-check" name="program_level" id="levelUG" value="UG" autocomplete="off"
+                     {% if not user.program_level or user.program_level == 'UG' %}checked{% endif %}>
+              <label class="level-radio-card w-100 d-flex align-items-center gap-2" for="levelUG">
+                <i class="bi bi-mortarboard-fill text-primary fs-5"></i>
+                <div>
+                  <div class="fw-bold small">Undergraduate (UG)</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">FY · SY · TY</div>
+                </div>
+              </label>
+            </div>
+            <div class="col-6">
+              <input type="radio" class="btn-check" name="program_level" id="levelPG" value="PG" autocomplete="off"
+                     {% if user.program_level == 'PG' %}checked{% endif %}>
+              <label class="level-radio-card w-100 d-flex align-items-center gap-2" for="levelPG">
+                <i class="bi bi-award-fill text-success fs-5"></i>
+                <div>
+                  <div class="fw-bold small">Postgraduate (PG)</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">PG-I · PG-II</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Course / Program Dropdown -->
+        <div class="mb-3">
+          <label for="courseSelect" class="form-label small fw-semibold">2. Degree Program / Course</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent"><i class="bi bi-book text-muted"></i></span>
+            <select name="course" id="courseSelect" class="form-select" required></select>
+          </div>
+        </div>
+
+        <!-- 3. Academic Year Dropdown -->
+        <div class="mb-4">
+          <label for="yearSelect" class="form-label small fw-semibold">3. Current Academic Year</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent"><i class="bi bi-calendar3 text-muted"></i></span>
+            <select name="academic_year" id="yearSelect" class="form-select" required></select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 pt-2">
+          <button type="submit" class="btn btn-indigo flex-grow-1 py-2 fw-semibold rounded-3 shadow-sm">
+            <span>Save &amp; Open Student Dashboard</span>
+            <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+          {% if user and user.profile_completed %}
+          <a href="/chat" class="btn btn-outline-secondary py-2 px-3 rounded-3">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const COURSES_BY_LEVEL = {
+    UG: [
+      "BSc IT",
+      "BSc Artificial Intelligence",
+      "BSc Data Science",
+      "BSc Cyber Security & Digital Forensics",
+      "BCA (AICTE)",
+      "BCom (Aided)",
+      "BCom (Accounting & Finance)",
+      "BCom (Banking & Insurance)",
+      "BCom (Financial Markets)",
+      "BCom (Investment Management)",
+      "BCom (Digital Business)",
+      "BMS (AICTE)",
+      "BBA (AICTE)",
+      "BA (Multimedia & Mass Communication)",
+      "BA (Psychology)",
+      "BA (Economics)"
+    ],
+    PG: [
+      "MSc Information Technology",
+      "MSc Artificial Intelligence",
+      "MSc Data Science",
+      "Master of Computer Application (MCA)",
+      "Master of Business Administration (MBA)",
+      "MCom (Advanced Accountancy)",
+      "MCom (Banking & Finance)",
+      "MCom (Business Management)",
+      "MA (Counselling Psychology)",
+      "MA (Communication & Journalism)"
+    ]
+  };
+
+  const YEARS_BY_LEVEL = {
+    UG: [
+      { value: "FY", label: "FY (First Year)" },
+      { value: "SY", label: "SY (Second Year)" },
+      { value: "TY", label: "TY (Third Year)" }
+    ],
+    PG: [
+      { value: "PG-I", label: "PG-I (Part I / First Year)" },
+      { value: "PG-II", label: "PG-II (Part II / Second Year)" }
+    ]
+  };
+
+  const savedCourse = "{{ user.course or '' }}";
+  const savedYear = "{{ user.academic_year or '' }}";
+
+  const levelUG = document.getElementById("levelUG");
+  const levelPG = document.getElementById("levelPG");
+  const courseSelect = document.getElementById("courseSelect");
+  const yearSelect = document.getElementById("yearSelect");
+
+  const previewLevelBadge = document.getElementById("previewLevelBadge");
+  const previewCourseBadge = document.getElementById("previewCourseBadge");
+  const previewYearBadge = document.getElementById("previewYearBadge");
+
+  function syncOptions(useSaved = false) {
+    const level = levelPG.checked ? "PG" : "UG";
+    previewLevelBadge.textContent = level;
+
+    // Populate Courses
+    const courses = COURSES_BY_LEVEL[level];
+    courseSelect.innerHTML = "";
+    courses.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      if (useSaved && savedCourse === c) opt.selected = true;
+      courseSelect.appendChild(opt);
+    });
+
+    // Populate Academic Years
+    const years = YEARS_BY_LEVEL[level];
+    yearSelect.innerHTML = "";
+    years.forEach((y) => {
+      const opt = document.createElement("option");
+      opt.value = y.value;
+      opt.textContent = y.label;
+      if (useSaved && savedYear === y.value) opt.selected = true;
+      yearSelect.appendChild(opt);
+    });
+
+    updateBadges();
+  }
+
+  function updateBadges() {
+    previewCourseBadge.textContent = courseSelect.value || "Select Course";
+    previewYearBadge.textContent = yearSelect.value || "Select Year";
+  }
+
+  levelUG.addEventListener("change", () => syncOptions(false));
+  levelPG.addEventListener("change", () => syncOptions(false));
+  courseSelect.addEventListener("change", updateBadges);
+  yearSelect.addEventListener("change", updateBadges);
+
+  // Initialize on page load
+  syncOptions(true);
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-modern text-center p-3">
+      <div class="text-muted small">Total Answers Served</div>
+      <div class="fs-2 fw-bold text-primary">{{ total_messages }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-modern text-center p-3">
+      <div class="text-muted small">Grounded Answers</div>
+      <div class="fs-2 fw-bold text-success">{{ grounded_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-modern text-center p-3">
+      <div class="text-muted small">Safe Refusals (FR03)</div>
+      <div class="fs-2 fw-bold text-warning">{{ refusal_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-modern text-center p-3">
+      <div class="text-muted small">Helpful vs. Flagged</div>
+      <div class="fs-2 fw-bold">
+        <span class="text-success">{{ upvotes }}👍</span> / <span class="text-danger">{{ downvotes }}👎</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Visual Analytics Charts -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card card-modern h-100">
+      <div class="card-header bg-transparent fw-bold">Questions Asked by Topic Category</div>
+      <div class="card-body">
+        <canvas id="categoryChart" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card card-modern h-100">
+      <div class="card-header bg-transparent fw-bold">Response Grounding Breakdown</div>
+      <div class="card-body d-flex justify-content-center">
+        <div style="max-width: 240px; width: 100%;">
+          <canvas id="groundingChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-modern">
+  <div class="card-header bg-transparent fw-bold">Knowledge Gap & Flagged Answer Audit Log</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Time</th>
+          <th>Category</th>
+          <th>Student Question</th>
+          <th>Flag Type</th>
+          <th>Feedback Comment</th>
+          <th>Model / Prompt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in audit_rows %}
+        <tr>
+          <td>{{ row.created_at }}</td>
+          <td><span class="badge bg-secondary">{{ row.category }}</span></td>
+          <td class="fw-semibold">{{ row.question }}</td>
+          <td>
+            {% if row.is_refusal %}<span class="badge bg-warning text-dark">Safe Refusal</span>{% endif %}
+            {% if row.rating == 'down' %}<span class="badge bg-danger">Thumbs Down</span>{% endif %}
+          </td>
+          <td>{{ row.comment or '-' }}</td>
+          <td><code>{{ row.model_name }}</code><br><span class="text-muted">{{ row.prompt_version }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">No refusals or downvoted answers logged yet!</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="dashboardData" type="application/json">
+  {{ {"categories": category_counts, "grounded": grounded_count, "refusals": refusal_count} | tojson }}
+</script>
+<script>
+const dashData = JSON.parse(document.getElementById("dashboardData").textContent);
+const catData = dashData.categories;
+
+new Chart(document.getElementById("categoryChart"), {
+  type: "bar",
+  data: {
+    labels: ["Dates & Timetables", "Library Hours", "Forms", "Rules", "Contacts", "General"],
+    datasets: [{
+      label: "Student Queries",
+      data: [catData.dates, catData.library_hours, catData.forms, catData.rules, catData.contacts, catData.General],
+      backgroundColor: "#4f46e5",
+      borderRadius: 6
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById("groundingChart"), {
+  type: "doughnut",
+  data: {
+    labels: ["Grounded Answers", "Safe Refusals"],
+    datasets: [{
+      data: [dashData.grounded, dashData.refusals],
+      backgroundColor: ["#10b981", "#f59e0b"],
+      borderWidth: 0
+    }]
+  },
+  options: { responsive: true }
+});
+</script>
+{% endblock %}

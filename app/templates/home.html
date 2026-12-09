@@ -1,0 +1,619 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* --- Hero & Animated Background Orbs --- */
+  .hero-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #312e81 80%, #4338ca 100%);
+    border-radius: 26px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(30, 27, 75, 0.25);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(45px);
+    opacity: 0.45;
+    animation: floatOrb 9s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 320px;
+    height: 320px;
+    background: #6366f1;
+    top: -80px;
+    right: -60px;
+  }
+  .orb-2 {
+    width: 260px;
+    height: 260px;
+    background: #ec4899;
+    bottom: -90px;
+    left: -50px;
+    animation-delay: 2s;
+  }
+  .orb-3 {
+    width: 180px;
+    height: 180px;
+    background: #38bdf8;
+    top: 40%;
+    left: 42%;
+    animation-delay: 4s;
+  }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(22px, -28px) scale(1.08); }
+  }
+
+  /* --- Glassmorphism Slideshow Card --- */
+  .glass-slideshow {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+    animation: pulseGreen 1.8s infinite;
+  }
+  @keyframes pulseGreen {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
+  /* --- Scrolling Institutional Ticker --- */
+  .ticker-wrap {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: var(--bs-body-bg);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 34s linear infinite;
+  }
+  .ticker-wrap:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* --- Stat Cards & Interactive Feature Cards --- */
+  .stat-card, .hover-lift-card {
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    background: var(--bs-body-bg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .hover-lift-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--brand-primary);
+    box-shadow: 0 18px 36px rgba(79, 70, 229, 0.12);
+  }
+  .icon-pill {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+
+  /* --- Role Tabs Styling --- */
+  .role-pills .nav-link {
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--bs-body-color);
+    border: 1px solid var(--card-border);
+    padding: 0.55rem 1.25rem;
+    transition: all 0.2s ease;
+  }
+  .role-pills .nav-link.active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+  }
+
+  /* --- Scroll Reveal Animation --- */
+  .reveal-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- Bottom CTA Gradient --- */
+  .cta-banner {
+    background: linear-gradient(120deg, #1e1b4b 0%, #3730a3 50%, #4f46e5 100%);
+    border-radius: 22px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+  }
+</style>
+
+<!-- 1. HERO SECTION WITH FLOATING ORBS & AUTO-SLIDING RAG DEMO CAROUSEL -->
+<section class="hero-section p-4 p-md-5 mb-4">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+    <!-- Left Column: Headline & Primary CTAs -->
+    <div class="col-lg-6">
+      <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); font-size: 0.8rem;">
+        <span class="pulse-dot"></span>
+        <span>KES Shroff College · Official AI Knowledge Assistant</span>
+      </div>
+
+      <h1 class="display-5 fw-bold mb-3" style="line-height: 1.15; letter-spacing: -0.02em;">
+        Your Campus Circulars, <span class="text-warning">Answered &amp; Verified</span> in Seconds.
+      </h1>
+
+      <p class="lead mb-4" style="color: rgba(255,255,255,0.85); font-size: 1.03rem; line-height: 1.65;">
+        Skip scrolling through dozens of PDF notices. Query exam timetables, UG/PG fee structures, library fines, scholarships, and attendance rules—with exact page citations and instant in-app PDF previews.
+      </p>
+
+      <div class="d-flex flex-wrap gap-3 mb-4">
+        <a href="/login" class="btn btn-warning btn-lg px-4 fw-bold text-dark rounded-3 shadow">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
+        </a>
+        <a href="/register" class="btn btn-outline-light btn-lg px-4 fw-semibold rounded-3">
+          <i class="bi bi-person-plus me-2"></i>Create Student Account
+        </a>
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 pt-3 border-top border-light border-opacity-15 small" style="color: rgba(255,255,255,0.82);">
+        <span><i class="bi bi-shield-check text-warning me-1"></i>Zero-Hallucination Guardrails</span>
+        <span><i class="bi bi-funnel text-info me-1"></i>Course &amp; Year Filtered</span>
+        <span><i class="bi bi-mic text-success me-1"></i>Voice &amp; Text Search</span>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Auto-Playing RAG Slideshow -->
+    <div class="col-lg-6">
+      <div class="glass-slideshow p-3 p-md-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-stars me-1"></i>LIVE RAG SHOWCASE</span>
+            <span class="small d-none d-sm-inline" style="color: rgba(255,255,255,0.75);">Auto-sliding examples</span>
+          </div>
+          <div class="d-flex gap-1">
+            <button class="btn btn-sm btn-outline-light rounded-circle py-0 px-2" type="button" data-bs-target="#ragHeroCarousel" data-bs-slide="prev" title="Previous Example">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-light rounded-circle py-0 px-2" type="button" data-bs-target="#ragHeroCarousel" data-bs-slide="next" title="Next Example">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="ragHeroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4200">
+          <div class="carousel-inner">
+            <!-- Slide 1: Library Policy -->
+            <div class="carousel-item active">
+              <div class="d-flex justify-content-between align-items-center mb-2 small" style="color: rgba(255,255,255,0.8);">
+                <span><i class="bi bi-person-badge me-1"></i>Filter: <strong>ALL Courses · ALL Years</strong></span>
+                <span class="badge bg-light bg-opacity-10">1 / 4</span>
+              </div>
+              <div class="p-3 rounded-3 mb-3 ms-auto text-end" style="background: rgba(99, 102, 241, 0.65); max-width: 88%; font-size: 0.9rem;">
+                How many books can a student borrow, and what is the overdue fine?
+              </div>
+              <div class="p-3 rounded-3 bg-white text-dark shadow-sm" style="font-size: 0.86rem;">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>College Knowledge Assistant</div>
+                <p class="mb-2">
+                  Students may borrow up to <strong>2 books at a time</strong> for a <strong>7-day lending period</strong> (with up to 2 online renewals). Overdue fines are <strong>Rs. 20/day</strong> for the first 5 days and <strong>Rs. 50/day</strong> thereafter.
+                </p>
+                <div class="pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>[1] Library Policy.pdf · Page 1
+                  </span>
+                  <span class="text-success small fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>Verified Circular</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 2: Fees Structure 2026-27 -->
+            <div class="carousel-item">
+              <div class="d-flex justify-content-between align-items-center mb-2 small" style="color: rgba(255,255,255,0.8);">
+                <span><i class="bi bi-person-badge me-1"></i>Filter: <strong>BSc IT · SY</strong></span>
+                <span class="badge bg-light bg-opacity-10">2 / 4</span>
+              </div>
+              <div class="p-3 rounded-3 mb-3 ms-auto text-end" style="background: rgba(99, 102, 241, 0.65); max-width: 88%; font-size: 0.9rem;">
+                What are the annual fees for SY B.Sc. (Information Technology) for 2026–27?
+              </div>
+              <div class="p-3 rounded-3 bg-white text-dark shadow-sm" style="font-size: 0.86rem;">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>College Knowledge Assistant</div>
+                <p class="mb-2">
+                  For <strong>B.Sc. (Information Technology)</strong> in Academic Year 2026–27, the <strong>SY Regular Fee is Rs. 49,390</strong> and the <strong>SY Category Fee is Rs. 31,090</strong>.
+                </p>
+                <div class="pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>[1] fees_structure_2026_27.pdf · Page 1
+                  </span>
+                  <span class="text-success small fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>Verified Circular</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 3: Academic Calendar -->
+            <div class="carousel-item">
+              <div class="d-flex justify-content-between align-items-center mb-2 small" style="color: rgba(255,255,255,0.8);">
+                <span><i class="bi bi-person-badge me-1"></i>Filter: <strong>ALL Courses · Term I &amp; II</strong></span>
+                <span class="badge bg-light bg-opacity-10">3 / 4</span>
+              </div>
+              <div class="p-3 rounded-3 mb-3 ms-auto text-end" style="background: rgba(99, 102, 241, 0.65); max-width: 88%; font-size: 0.9rem;">
+                When are the Term I Semester Exams and Diwali Vacation scheduled?
+              </div>
+              <div class="p-3 rounded-3 bg-white text-dark shadow-sm" style="font-size: 0.86rem;">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>College Knowledge Assistant</div>
+                <p class="mb-2">
+                  <strong>Semester Exam for Term I</strong> runs from <strong>15 Oct 2026 to 24 Oct 2026</strong>, followed by <strong>Diwali Vacation</strong> from <strong>02 Nov 2026 to 14 Nov 2026</strong>. Term II lectures begin on 16 Nov 2026.
+                </p>
+                <div class="pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>[1] academic_calendar_2026_27.pdf · Page 1
+                  </span>
+                  <span class="text-success small fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>Verified Circular</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 4: Scholarship Schemes -->
+            <div class="carousel-item">
+              <div class="d-flex justify-content-between align-items-center mb-2 small" style="color: rgba(255,255,255,0.8);">
+                <span><i class="bi bi-person-badge me-1"></i>Filter: <strong>Student Welfare &amp; Aid</strong></span>
+                <span class="badge bg-light bg-opacity-10">4 / 4</span>
+              </div>
+              <div class="p-3 rounded-3 mb-3 ms-auto text-end" style="background: rgba(99, 102, 241, 0.65); max-width: 88%; font-size: 0.9rem;">
+                Who should I contact to apply for the Vidyotejak Scholarship Scheme?
+              </div>
+              <div class="p-3 rounded-3 bg-white text-dark shadow-sm" style="font-size: 0.86rem;">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>College Knowledge Assistant</div>
+                <p class="mb-2">
+                  Students with annual family income below <strong>Rs. 2,00,000</strong> are eligible for the Vidyotejak Scholarship / Freeship Scheme. Contact <strong>Mr. Mahesh Sawant in the College Office</strong> to apply.
+                </p>
+                <div class="pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>[1] scholarship_schemes.pdf · Page 1
+                  </span>
+                  <span class="text-success small fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>Verified Circular</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carousel Dot Indicators -->
+          <div class="carousel-indicators position-static mt-3 mb-0">
+            <button type="button" data-bs-target="#ragHeroCarousel" data-bs-slide-to="0" class="active" aria-current="true"></button>
+            <button type="button" data-bs-target="#ragHeroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#ragHeroCarousel" data-bs-slide-to="2"></button>
+            <button type="button" data-bs-target="#ragHeroCarousel" data-bs-slide-to="3"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SCROLLING INSTITUTIONAL HIGHLIGHTS TICKER -->
+<div class="ticker-wrap py-2 px-3 mb-5 d-flex align-items-center gap-3">
+  <span class="badge bg-indigo text-white px-2 py-1 flex-shrink-0" style="background: var(--brand-primary);">
+    <i class="bi bi-megaphone-fill me-1"></i>CAMPUS INDEX
+  </span>
+  <div class="overflow-hidden w-100">
+    <div class="ticker-track small fw-medium text-muted gap-5">
+      <span><i class="bi bi-calendar-check text-primary me-1"></i>2026–27 Academic Calendar &amp; ATKT Schedules Indexed</span>
+      <span><i class="bi bi-book-half text-success me-1"></i>56 Pearson &amp; McGraw Hill E-Books Searchable</span>
+      <span><i class="bi bi-award text-warning me-1"></i>Vidyotejak, Educare &amp; Alumni Freeship Guidelines Live</span>
+      <span><i class="bi bi-shield-exclamation text-danger me-1"></i>Zero-Tolerance Anti-Ragging Cell Directory Available</span>
+      <span><i class="bi bi-briefcase text-info me-1"></i>KSKOOL Finishing School &amp; Placement Modules Updated</span>
+      <!-- Duplicate sequence for seamless infinite loop -->
+      <span><i class="bi bi-calendar-check text-primary me-1"></i>2026–27 Academic Calendar &amp; ATKT Schedules Indexed</span>
+      <span><i class="bi bi-book-half text-success me-1"></i>56 Pearson &amp; McGraw Hill E-Books Searchable</span>
+      <span><i class="bi bi-award text-warning me-1"></i>Vidyotejak, Educare &amp; Alumni Freeship Guidelines Live</span>
+      <span><i class="bi bi-shield-exclamation text-danger me-1"></i>Zero-Tolerance Anti-Ragging Cell Directory Available</span>
+      <span><i class="bi bi-briefcase text-info me-1"></i>KSKOOL Finishing School &amp; Placement Modules Updated</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3. ANIMATED PORTAL METRICS ROW -->
+<section class="row g-3 mb-5 reveal-up">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-4 text-center h-100">
+      <div class="fs-2 fw-bold text-primary mb-1"><span class="counter" data-target="10">0</span>+</div>
+      <div class="fw-semibold small">Official Circulars Indexed</div>
+      <div class="text-muted" style="font-size: 0.75rem;">Verified institutional PDFs</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-4 text-center h-100">
+      <div class="fs-2 fw-bold text-success mb-1"><span class="counter" data-target="56">0</span></div>
+      <div class="fw-semibold small">Subscribed E-Books</div>
+      <div class="text-muted" style="font-size: 0.75rem;">Pearson &amp; McGraw Hill catalog</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-4 text-center h-100">
+      <div class="fs-2 fw-bold text-warning mb-1"><span class="counter" data-target="43">0</span></div>
+      <div class="fw-semibold small">UG &amp; PG Programs</div>
+      <div class="text-muted" style="font-size: 0.75rem;">2026–27 fee schedules covered</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-4 text-center h-100">
+      <div class="fs-2 fw-bold text-info mb-1">100%</div>
+      <div class="fw-semibold small">Source-Cited Answers</div>
+      <div class="text-muted" style="font-size: 0.75rem;">With in-app PDF page preview</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. INTERACTIVE ROLE-BASED WORKFLOW TABS -->
+<section class="mb-5 reveal-up">
+  <div class="text-center mb-4">
+    <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill mb-2">TAILORED FOR EVERYONE ON CAMPUS</span>
+    <h3 class="fw-bold">One Unified Portal, Three Dedicated Experiences</h3>
+    <p class="text-muted small mx-auto" style="max-width: 620px;">
+      Switch tabs below to explore how Students, Faculty, and Knowledge Administrators interact with the portal.
+    </p>
+  </div>
+
+  <ul class="nav nav-pills justify-content-center gap-2 role-pills mb-4" id="roleExplorerTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="student-tab" data-bs-toggle="pill" data-bs-target="#student-pane" type="button" role="tab">
+        <i class="bi bi-mortarboard-fill me-1"></i>For Students
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="faculty-tab" data-bs-toggle="pill" data-bs-target="#faculty-pane" type="button" role="tab">
+        <i class="bi bi-person-workspace me-1"></i>For Faculty
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="admin-tab" data-bs-toggle="pill" data-bs-target="#admin-pane" type="button" role="tab">
+        <i class="bi bi-shield-lock-fill me-1"></i>For Knowledge Admins
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- Student Tab -->
+    <div class="tab-pane fade show active" id="student-pane" role="tabpanel">
+      <div class="stat-card p-4 p-md-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <h4 class="fw-bold mb-2">Personalized Academic Assistant</h4>
+            <p class="text-muted small mb-4">
+              Your profile automatically pre-filters circulars for your exact degree course and academic year—while keeping campus-wide notices always accessible.
+            </p>
+            <div class="row g-3 small">
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                <div><strong>Multi-Session History:</strong> Revisit past exam or fee queries anytime in the left sidebar.</div>
+              </div>
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                <div><strong>Saved Bookmarks:</strong> Pin important rules, deadlines, and committee contacts with one click.</div>
+              </div>
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                <div><strong>Voice Input &amp; Copy:</strong> Speak your question hands-free or copy formatted answers instantly.</div>
+              </div>
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                <div><strong>In-App PDF Drawer:</strong> Click any citation badge to inspect the exact PDF page inline.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 text-center">
+            <div class="p-4 rounded-4 border" style="background: var(--surface-bg);">
+              <i class="bi bi-chat-square-quote-fill text-primary display-4 mb-2"></i>
+              <h6 class="fw-bold">Ready to Ask Your First Question?</h6>
+              <p class="text-muted small mb-3">Sign in with your student account or create one in under 30 seconds.</p>
+              <a href="/register" class="btn btn-indigo btn-sm px-4 py-2 fw-semibold rounded-3">Register as Student</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Faculty Tab -->
+    <div class="tab-pane fade" id="faculty-pane" role="tabpanel">
+      <div class="stat-card p-4 p-md-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <h4 class="fw-bold mb-2">Departmental Circular &amp; Committee Reference</h4>
+            <p class="text-muted small mb-4">
+              Quickly verify examination ordinances, ATKT rules, committee memberships, and departmental schedules—and upload new departmental notices directly.
+            </p>
+            <div class="row g-3 small">
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                <div><strong>Instant Policy Lookup:</strong> Check attendance condonation rules and punitive guidelines on the spot.</div>
+              </div>
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                <div><strong>Direct Circular Upload:</strong> Publish updated timetables or syllabus notices for specific cohorts.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 text-center">
+            <div class="p-4 rounded-4 border" style="background: var(--surface-bg);">
+              <i class="bi bi-journal-bookmark-fill text-success display-4 mb-2"></i>
+              <h6 class="fw-bold">Faculty Portal Access</h6>
+              <p class="text-muted small mb-3">Sign in with your institutional faculty credentials to query and publish notices.</p>
+              <a href="/login" class="btn btn-success btn-sm px-4 py-2 fw-semibold rounded-3">Faculty Sign In</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab -->
+    <div class="tab-pane fade" id="admin-pane" role="tabpanel">
+      <div class="stat-card p-4 p-md-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <h4 class="fw-bold mb-2">Document Lifecycle, FAISS Versioning &amp; Analytics</h4>
+            <p class="text-muted small mb-4">
+              Maintain a single source of truth across campus with full version control, one-click FAISS vector index rebuilds, and real-time student feedback charts.
+            </p>
+            <div class="row g-3 small">
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-warning mt-1"></i>
+                <div><strong>Versioned Circulars:</strong> Activate, archive, or supersede outdated fee and exam PDFs cleanly.</div>
+              </div>
+              <div class="col-sm-6 d-flex align-items-start gap-2">
+                <i class="bi bi-check-circle-fill text-warning mt-1"></i>
+                <div><strong>Chart.js Analytics Dashboard:</strong> Track query volume, helpfulness ratings, and unanswered gaps.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 text-center">
+            <div class="p-4 rounded-4 border" style="background: var(--surface-bg);">
+              <i class="bi bi-bar-chart-line-fill text-warning display-4 mb-2"></i>
+              <h6 class="fw-bold">Admin Control Center</h6>
+              <p class="text-muted small mb-3">Manage indexed PDFs, rebuild FAISS embeddings, and inspect audit logs.</p>
+              <a href="/login" class="btn btn-dark btn-sm px-4 py-2 fw-semibold rounded-3">Admin Sign In</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. CORE CAPABILITY CARDS -->
+<section class="mb-5 reveal-up">
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="hover-lift-card p-4 h-100">
+        <div class="icon-pill bg-primary-subtle text-primary mb-3">
+          <i class="bi bi-cpu-fill"></i>
+        </div>
+        <h6 class="fw-bold">Semantic FAISS Search</h6>
+        <p class="text-muted small mb-0">
+          Dense vector retrieval (`all-MiniLM-L6-v2`) understands natural phrasing even when you don't know the exact circular title.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="hover-lift-card p-4 h-100">
+        <div class="icon-pill bg-success-subtle text-success mb-3">
+          <i class="bi bi-file-earmark-pdf-fill"></i>
+        </div>
+        <h6 class="fw-bold">Page-Level Deep Linking</h6>
+        <p class="text-muted small mb-0">
+          Every answer links directly to the exact page number inside multi-page catalogs like the 2026–27 E-Book and Fee schedules.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="hover-lift-card p-4 h-100">
+        <div class="icon-pill bg-warning-subtle text-warning mb-3">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h6 class="fw-bold">Strict Grounding Policy</h6>
+        <p class="text-muted small mb-0">
+          Configured with similarity thresholds and safe refusal fallbacks so unverified or off-topic queries are never guessed.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="hover-lift-card p-4 h-100">
+        <div class="icon-pill bg-info-subtle text-info mb-3">
+          <i class="bi bi-moon-stars-fill"></i>
+        </div>
+        <h6 class="fw-bold">Adaptive Dark &amp; Light UI</h6>
+        <p class="text-muted small mb-0">
+          Designed for comfortable day and late-night exam prep with persistent theme preferences and responsive mobile support.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. BOTTOM CALL-TO-ACTION BANNER -->
+<section class="cta-banner p-4 p-md-5 text-center reveal-up">
+  <div class="position-relative" style="z-index: 1;">
+    <h3 class="fw-bold mb-2">Ready to Explore Your College Knowledge Base?</h3>
+    <p class="mb-4 mx-auto" style="color: rgba(255,255,255,0.85); max-width: 580px; font-size: 0.96rem;">
+      Sign in now to ask questions across all approved 2026–27 academic calendars, fee structures, library policies, and student welfare schemes.
+    </p>
+    <div class="d-flex justify-content-center flex-wrap gap-3">
+      <a href="/login" class="btn btn-warning btn-lg px-4 fw-bold text-dark rounded-3 shadow">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Launch Portal
+      </a>
+      <a href="/register" class="btn btn-outline-light btn-lg px-4 fw-semibold rounded-3">
+        Create New Account
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Smooth Scroll-Reveal Observer
+  const revealElements = document.querySelectorAll(".reveal-up");
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealElements.forEach((el) => revealObserver.observe(el));
+
+  // Animated Number Counters
+  const counters = document.querySelectorAll(".counter");
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.getAttribute("data-target"), 10);
+      const duration = 1100;
+      const startTime = performance.now();
+
+      function updateCount(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) {
+          requestAnimationFrame(updateCount);
+        } else {
+          el.textContent = target;
+        }
+      }
+      requestAnimationFrame(updateCount);
+      counterObserver.unobserve(el);
+    });
+  }, { threshold: 0.3 });
+
+  counters.forEach((c) => counterObserver.observe(c));
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-info d-flex justify-content-between align-items-center shadow-sm">
+  <div>
+    <strong>Active FAISS Vector Index:</strong>
+    {% if active_index %}
+      <code>{{ active_index.version_tag }}</code> ({{ active_index.total_chunks }} active chunks, model: <code>{{ active_index.embedding_model }}</code>)
+    {% else %}
+      None yet
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-bold">Document Version Control & Course Scope (FR02)</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Course / Year</th>
+          <th>Access</th>
+          <th>Versions</th>
+          <th>State</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td>#{{ doc.id }}</td>
+          <td class="fw-semibold">{{ doc.title }}<br><span class="text-muted fw-normal">Owner: {{ doc.owner }} · {{ doc.category }}</span></td>
+          <td><span class="badge bg-info text-dark">{{ doc.target_course }} · {{ doc.target_year }}</span></td>
+          <td><span class="badge bg-secondary">{{ doc.access_level }}</span></td>
+          <td>
+            {% for v in doc.versions %}
+              <div>
+                v{{ v.version_number }} ({{ v.effective_date }}) —
+                {% if v.is_current %}<span class="badge bg-primary">Current</span>{% else %}<span class="badge bg-light text-dark border">Superseded</span>{% endif %}
+                <a href="/api/admin/documents/version/{{ v.id }}/file" target="_blank" class="ms-1 text-decoration-none">[File]</a>
+              </div>
+            {% endfor %}
+          </td>
+          <td>
+            {% if doc.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Deactivated</span>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="/admin/documents/{{ doc.id }}/toggle">
+              <button type="submit" class="btn btn-sm {% if doc.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                {% if doc.is_active %}Deactivate{% else %}Reactivate{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

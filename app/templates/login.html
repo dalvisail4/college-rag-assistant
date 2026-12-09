@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .auth-wrapper {
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-card {
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    max-width: 960px;
+    width: 100%;
+    background: var(--bs-body-bg);
+  }
+  .auth-brand-panel {
+    background: linear-gradient(145deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-brand-panel::before {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+  }
+  .auth-brand-panel::after {
+    content: "";
+    position: absolute;
+    bottom: -80px;
+    left: -50px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, transparent 70%);
+  }
+  .feature-pill {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(6px);
+    border-radius: 12px;
+    padding: 0.75rem 0.95rem;
+  }
+  .demo-chip {
+    cursor: pointer;
+    font-size: 0.76rem;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+  }
+  .demo-chip:hover {
+    transform: translateY(-1px);
+  }
+</style>
+
+<div class="auth-wrapper py-3">
+  <div class="auth-card row g-0">
+    <!-- Left Column: Brand & Portal Highlights -->
+    <div class="col-lg-5 auth-brand-panel p-4 p-md-5 d-flex flex-column justify-content-between">
+      <div class="position-relative" style="z-index: 1;">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4" style="background: rgba(255,255,255,0.12); font-size: 0.78rem;">
+          <i class="bi bi-stars text-warning"></i>
+          <span>AI-Powered Academic Helpdesk</span>
+        </div>
+        <h3 class="fw-bold mb-2">College Knowledge Portal</h3>
+        <p class="small mb-4" style="color: rgba(255,255,255,0.82); line-height: 1.6;">
+          Instant, citation-verified answers from official circulars, exam timetables, fee schedules, and library policies.
+        </p>
+
+        <div class="d-flex flex-column gap-2">
+          <div class="feature-pill d-flex align-items-start gap-2">
+            <i class="bi bi-funnel-fill text-warning mt-1"></i>
+            <div>
+              <div class="fw-semibold small">Course & Year Personalized</div>
+              <div style="font-size: 0.75rem; color: rgba(255,255,255,0.78);">Automatically filters notices for your exact program and semester.</div>
+            </div>
+          </div>
+          <div class="feature-pill d-flex align-items-start gap-2">
+            <i class="bi bi-file-earmark-pdf-fill text-info mt-1"></i>
+            <div>
+              <div class="fw-semibold small">In-App PDF Source Verification</div>
+              <div style="font-size: 0.75rem; color: rgba(255,255,255,0.78);">Inspect exact page excerpts and preview original signed PDFs.</div>
+            </div>
+          </div>
+          <div class="feature-pill d-flex align-items-start gap-2">
+            <i class="bi bi-shield-check text-success mt-1"></i>
+            <div>
+              <div class="fw-semibold small">Zero-Hallucination Guardrails</div>
+              <div style="font-size: 0.75rem; color: rgba(255,255,255,0.78);">Strictly grounded in approved institutional documents.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="position-relative pt-4 mt-3 border-top border-light border-opacity-10 small" style="z-index: 1; color: rgba(255,255,255,0.7); font-size: 0.75rem;">
+        KES Shroff College · Student & Faculty Portal
+      </div>
+    </div>
+
+    <!-- Right Column: Sign-In Form -->
+    <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <h4 class="fw-bold mb-1">Welcome back</h4>
+        <p class="text-muted small mb-0">Sign in with your college email to access your personalized dashboard.</p>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 rounded-3" role="alert">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/login" id="loginForm">
+        <div class="mb-3">
+          <label for="emailInput" class="form-label small fw-semibold">College Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent"><i class="bi bi-envelope text-muted"></i></span>
+            <input type="email" name="email" id="emailInput" class="form-control" placeholder="name@college.edu" required autofocus />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <label for="passwordInput" class="form-label small fw-semibold mb-1">Password</label>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent"><i class="bi bi-lock text-muted"></i></span>
+            <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Enter your password" required />
+            <button type="button" class="btn btn-outline-secondary" id="togglePwdBtn" title="Show/Hide Password">
+              <i id="togglePwdIcon" class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-indigo w-100 py-2 fw-semibold rounded-3 mt-2 shadow-sm">
+          <span>Sign In to Portal</span>
+          <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
+
+      <!-- Quick Demo Credentials Helper for Live Presentation -->
+      <div class="mt-4 pt-3 border-top">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <span class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Demo Fill:</span>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 demo-chip" onclick="fillDemo('student@college.edu', 'student123')">
+              <i class="bi bi-mortarboard me-1"></i>Student Account
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 demo-chip" onclick="fillDemo('admin@college.edu', 'admin123')">
+              <i class="bi bi-shield-lock me-1"></i>Admin Account
+            </button>
+          </div>
+        </div>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+          New student? <a href="/register" class="fw-semibold text-decoration-none" style="color: var(--brand-primary);">Create an Academic Account</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const togglePwdBtn = document.getElementById("togglePwdBtn");
+const passwordInput = document.getElementById("passwordInput");
+const togglePwdIcon = document.getElementById("togglePwdIcon");
+
+togglePwdBtn.addEventListener("click", () => {
+  const isHidden = passwordInput.type === "password";
+  passwordInput.type = isHidden ? "text" : "password";
+  togglePwdIcon.className = isHidden ? "bi bi-eye-slash" : "bi bi-eye";
+});
+
+function fillDemo(email, pwd) {
+  document.getElementById("emailInput").value = email;
+  passwordInput.value = pwd;
+}
+</script>
+{% endblock %}

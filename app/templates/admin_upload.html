@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Upload Course / Campus Document (FR01)</div>
+      <div class="card-body">
+        <form id="uploadForm">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Replace Existing Document (Optional)</label>
+            <select name="existing_document_id" class="form-select form-select-sm">
+              <option value="">-- Upload as New Document --</option>
+              {% for d in documents %}
+              <option value="{{ d.id }}">#{{ d.id }} - {{ d.title }} ({{ d.target_course }} · {{ d.target_year }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Document Title</label>
+            <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g., SY BSc IT Semester 3 Exam Timetable" required />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Owner / Issuing Office</label>
+            <input type="text" name="owner" class="form-control form-control-sm" placeholder="e.g., Examination Cell / IT Dept" required />
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Target Course</label>
+              <select name="target_course" class="form-select form-select-sm">
+                <option value="ALL">ALL Courses (Campus-wide)</option>
+                <option value="BSc IT">BSc IT</option>
+                <option value="BCA">BCA</option>
+                <option value="BBI">BBI</option>
+                <option value="B.Tech CSE">B.Tech CSE</option>
+                <option value="MCA">MCA</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Target Academic Year</label>
+              <select name="target_year" class="form-select form-select-sm">
+                <option value="ALL">ALL Years</option>
+                <option value="FY">FY (First Year)</option>
+                <option value="SY">SY (Second Year)</option>
+                <option value="TY">TY (Third Year)</option>
+                <option value="Final Year">Final Year</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Category</label>
+              <select name="category" class="form-select form-select-sm">
+                <option value="dates">Dates & Timetables</option>
+                <option value="library_hours">Library Hours</option>
+                <option value="forms">Forms</option>
+                <option value="rules">Rules</option>
+                <option value="contacts">Contacts</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Access Level</label>
+              <select name="access_level" class="form-select form-select-sm">
+                <option value="public">Public</option>
+                <option value="student" selected>Student</option>
+                <option value="faculty">Faculty Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Effective / Publication Date</label>
+            <input type="date" name="effective_date" class="form-control form-control-sm" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">File (.pdf or .txt)</label>
+            <input type="file" name="file" accept=".pdf,.txt" class="form-control form-control-sm" required />
+          </div>
+          <button type="submit" id="uploadBtn" class="btn btn-primary btn-sm w-100 fw-semibold">Upload & Index Document</button>
+        </form>
+        <div id="uploadResult" class="mt-3 small"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Ingestion History & Error Log</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Doc Title</th>
+              <th>Course / Year</th>
+              <th>Ver</th>
+              <th>Status</th>
+              <th>File</th>
+              <th>Error Log</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in versions %}
+            <tr>
+              <td>{{ v.document.title }}</td>
+              <td><span class="badge bg-light text-dark border">{{ v.document.target_course }} · {{ v.document.target_year }}</span></td>
+              <td>v{{ v.version_number }}</td>
+              <td>
+                {% if v.ingestion_status == 'indexed' %}
+                  <span class="badge bg-success">indexed</span>
+                {% elif v.ingestion_status == 'failed' %}
+                  <span class="badge bg-danger">failed</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ v.ingestion_status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="/api/admin/documents/version/{{ v.id }}/file" target="_blank" class="text-decoration-none">View</a>
+              </td>
+              <td class="text-danger">{{ v.error_log or '-' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("uploadBtn");
+  const resultDiv = document.getElementById("uploadResult");
+  btn.disabled = true;
+  btn.textContent = "Extracting & Indexing...";
+
+  const formData = new FormData(e.target);
+  if (!formData.get("existing_document_id")) {
+    formData.delete("existing_document_id");
+  }
+
+  const res = await fetch("/api/admin/documents/upload", { method: "POST", body: formData });
+  const data = await res.json();
+  btn.disabled = false;
+  btn.textContent = "Upload & Index Document";
+
+  if (data.ingestion_status === "indexed") {
+    resultDiv.innerHTML = `<div class="alert alert-success py-2">Indexed successfully (Version v${data.version_number}). Reloading...</div>`;
+    setTimeout(() => location.reload(), 900);
+  } else {
+    resultDiv.innerHTML = `<div class="alert alert-danger py-2">Ingestion failed: ${data.error_log || data.detail}</div>`;
+    setTimeout(() => location.reload(), 1800);
+  }
+});
+</script>
+{% endblock %}
