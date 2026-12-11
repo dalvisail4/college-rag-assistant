@@ -1,15 +1,43 @@
-import os
+﻿import os
 import json
 from datetime import datetime
 import numpy as np
 import faiss
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.models import Chunk, DocumentVersion, Document, IndexVersion
 
-# Load embedding model once when module starts
-embedding_model = SentenceTransformer(settings.EMBEDDING_MODEL_NAME)
+
+class FastEmbedWrapper:
+    """Lightweight ONNX embedding wrapper compatible with SentenceTransformer calls."""
+
+    def __init__(self, model_name: str):
+        # Map short SentenceTransformer name to FastEmbed's HuggingFace repo ID
+        if "/" not in model_name:
+            model_name = f"sentence-transformers/{model_name}"
+        self.model = TextEmbedding(model_name=model_name)
+
+    def get_sentence_embedding_dimension(self) -> int:
+        return 384
+
+    def encode(self, sentences, normalize_embeddings: bool = True, **kwargs) -> np.ndarray:
+        single_input = isinstance(sentences, str)
+        texts = [sentences] if single_input else list(sentences)
+        if not texts:
+            return np.empty((0, 384), dtype="float32")
+
+        embeddings = np.array(list(self.model.embed(texts)), dtype="float32")
+        if normalize_embeddings:
+            norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
+            norms = np.where(norms == 0, 1.0, norms)
+            embeddings = embeddings / norms
+
+        return embeddings[0] if single_input else embeddings
+
+
+# Load lightweight ONNX embedding model once when module starts
+embedding_model = FastEmbedWrapper(settings.EMBEDDING_MODEL_NAME)
 
 
 def rebuild_faiss_index(db: Session) -> IndexVersion:
