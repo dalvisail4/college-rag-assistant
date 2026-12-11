@@ -68,21 +68,18 @@ flowchart LR
     F --> G[Grounded Prompt +<br/>Refusal Guardrail]
     G --> H[Verified Answer +<br/>Page Citations + .ics]
       
-      Markdown
----
 
-## 🛠 Tech Stack
+🛠 Tech Stack
+Backend & API: Python 3.9+, FastAPI, Uvicorn, Pydantic
 
-* **Backend & API**: Python 3.9+, FastAPI, Uvicorn, Pydantic
-* **Database & Auth**: SQLAlchemy ORM, SQLite, PBKDF2-SHA256 Password Hashing, HTTP Session Cookies
-* **Embeddings & Retrieval**: `faiss-cpu`, `sentence-transformers` (`all-MiniLM-L6-v2`), PyMuPDF (`fitz`)
-* **Frontend**: Jinja2 Templates, Bootstrap 5.3, Bootstrap Icons, Marked.js, Web Speech API (Light & Dark Theme)
+Database & Auth: SQLAlchemy ORM, SQLite, PBKDF2-SHA256 Password Hashing, HTTP Session Cookies
 
----
+Embeddings & Retrieval: faiss-cpu, sentence-transformers (all-MiniLM-L6-v2), PyMuPDF (fitz)
 
-## 📂 Project Structure
+Frontend: Jinja2 Templates, Bootstrap 5.3, Bootstrap Icons, Marked.js, Web Speech API (Light & Dark Theme)
 
-```text
+📂 Project Structure
+Plaintext
 college-rag-assistant/
 ├── app/
 │   ├── main.py                  # FastAPI entrypoint & router mounting
@@ -120,12 +117,14 @@ college-rag-assistant/
 ├── Procfile                     # Production Uvicorn command for Render
 ├── requirements.txt             # Python dependencies
 └── README.md
+
 💻 Local Setup
 Clone the repository
 
 Bash
-git clone https://github.com/dalvisail4/college-rag-assistant.git
+git clone [https://github.com/dalvisail4/college-rag-assistant.git](https://github.com/dalvisail4/college-rag-assistant.git)
 cd college-rag-assistant
+
 Create and activate a virtual environment
 
 PowerShell
@@ -147,7 +146,7 @@ Launch the development server
 
 PowerShell
 uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
-Open [http://127.0.0.1:8001](http://127.0.0.1:8001) in your browser.
+Open http://127.0.0.1:8001 in your browser.
 
 ☁️ Cloud Deployment (Render)
 Connect dalvisail4/college-rag-assistant to a new Web Service on Render.
@@ -155,3 +154,7 @@ Connect dalvisail4/college-rag-assistant to a new Web Service on Render.
 Set Build Command to pip install -r requirements.txt and Start Command to uvicorn app.main:app --host 0.0.0.0 --port $PORT.
 
 Add your .env keys under Environment Variables and click Deploy Web Service.
+'@
+git add README.md docs/
+git commit -m "Finalize clean README with screenshots, structure, and setup"
+git push
