@@ -10,7 +10,7 @@
 [![Bootstrap 5](https://img.shields.io/badge/UI-Bootstrap%205.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://render.com/)
 
-*Eliminating circular guesswork with page-verified PDF citations, role-aware filtering, one-click `.ics` calendar reminders, and admin knowledge-gap analytics.*
+*Grounded academic answers with page-verified PDF citations, role-aware filtering, one-click `.ics` calendar reminders, and admin knowledge-gap analytics.*
 
 [Live Demo](https://college-rag-assistant.onrender.com) · [Features](#-key-features) · [Screenshots](#-interface-preview) · [Architecture](#-system-architecture) · [Local Setup](#-local-setup)
 
@@ -21,7 +21,7 @@
 ## 📸 Interface Preview
 
 ### 1. Landing Portal & Role-Aware Entry
-> *Clean institutional entry point with instant access to the Student Workspace, Document Uploader, and Governance Dashboard.*
+> *Institutional entry point with direct access to the Student Workspace, Document Uploader, and Governance Dashboard.*
 
 ![Landing Page](docs/screenshots/landing-page.png)
 
@@ -35,7 +35,7 @@
 ---
 
 ### 3. Admin Governance, Audit & Knowledge Gaps Dashboard
-> *Real-time KPI tracking, thumbs-up/down satisfaction logs, and an automated queue of unanswered student queries pointing directly to missing circulars.*
+> *KPI tracking, thumbs-up/down satisfaction logs, and a queue of unanswered student queries pointing directly to missing circulars.*
 
 ![Admin Governance Dashboard](docs/screenshots/admin-dashboard.png)
 
@@ -45,13 +45,13 @@
 
 | Module | Capability | Description |
 | :--- | :--- | :--- |
-| **Student Q&A** | **Grounded RAG Answers** | Retrieves answers strictly from approved college circulars with numbered `[1]`, `[2]` page citations and anti-hallucination refusal guardrails. |
+| **Student Q&A** | **Grounded RAG Answers** | Retrieves answers strictly from approved college circulars with numbered `[1]`, `[2]` page citations and refusal guardrails. |
 | **Verification** | **In-App PDF Inspector** | Clicking any citation pill opens the exact circular excerpt alongside an embedded PDF viewer jumped directly to the cited page. |
-| **Productivity** | **One-Click `.ics` Calendar** | Automatically detects exam, holiday, and fee dates in replies and generates downloadable `.ics` calendar events (`/api/chat/calendar.ics`). |
-| **Accessibility** | **Voice & Audio Playback** | Supports hands-free speech-to-text input (`en-IN`) and browser Text-to-Speech (**Listen**) on every assistant response. |
+| **Productivity** | **One-Click `.ics` Calendar** | Detects exam, holiday, and fee dates in replies and generates downloadable `.ics` calendar events (`/api/chat/calendar.ics`). |
+| **Accessibility** | **Voice & Audio Playback** | Supports hands-free speech-to-text input (`en-IN`) and browser Text-to-Speech (**Listen**) on assistant responses. |
 | **Personalization** | **Academic Context Filters** | Scopes retrieval by Course (`BSc IT`, `BSc AI`, `BCA`, `BCom`, `BAF`, `BMS`, `MSc IT`, `MCA`), Year (`FY`–`PG-II`), and Category. |
 | **Governance** | **Knowledge Gap Tracker** | Logs safe-refusal queries on `/admin/dashboard` so faculty and admins know which missing circulars students are searching for. |
-| **Lifecycle** | **Circular Version Control** | Upload new PDFs or publish updated versions (`/admin/versions`) while keeping historical audit trails intact. |
+| **Lifecycle** | **Circular Version Control** | Upload new PDFs or publish updated versions (`/admin/versions`) while preserving historical audit trails. |
 
 ---
 
